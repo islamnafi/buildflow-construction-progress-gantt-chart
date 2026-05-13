@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Construction Progress Gantt Chart – G+8 Building, Bangladesh</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-left">
+            <h1>Construction Schedule</h1>
+            <span class="header-sub">Ground + 8 Floors · Bangladesh</span>
+        </div>
+        <div class="header-right">
+            <span class="badge">Start: 1 Jun 2026</span>
+            <span class="badge">End: ~Dec 2028</span>
+            <span class="badge">2.5 Years</span>
+        </div>
+    </header>
+
+    <div class="gantt-root">
+
+        <!-- ── Fixed left column header ─────────────────── -->
+        <div class="col-header-fixed">
+            <div class="col-header-label">Task Name</div>
+        </div>
+
+        <!-- ── Scrollable timeline header ──────────────── -->
+        <div class="timeline-header-scroll" id="header-scroll">
+            <div id="timeline-months" class="timeline-row months-row"></div>
+            <div id="timeline-weeks"  class="timeline-row weeks-row"></div>
+        </div>
+
+        <!-- ── Body: sidebar + bars ─────────────────────── -->
+        <div class="gantt-body" id="scroll-container">
+
+            <!-- Sticky left sidebar -->
+            <div class="task-sidebar" id="task-list"></div>
+
+            <!-- Scrollable bars area -->
+            <div class="bars-area" id="bars-area">
+                <div class="grid-lines" id="grid-lines"></div>
+                <div class="task-bars"  id="task-bars"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

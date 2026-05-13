@@ -1,0 +1,9 @@
+# Python tooling (used only to generate data.js – not needed for the site)
+*.py
+*.json
+*.txt
+*.pdf
+
+# OS junk
+.DS_Store
+Thumbs.db
