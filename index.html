@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
+    <!-- ═══════════════════════════════════════ HEADER ══ -->
     <header class="site-header">
         <div class="header-left">
             <h1>Construction Schedule</h1>
@@ -20,33 +22,40 @@
         </div>
     </header>
 
-    <div class="gantt-root">
+    <!-- ═══════════════════════════════════ GANTT SHELL ══
+         Two independent columns side-by-side.
+         LEFT:  never scrolls horizontally (sidebar)
+         RIGHT: scrolls in both axes (timeline bars)
+         JS links vertical scroll & mirrors header horizontal.
+    ════════════════════════════════════════════════════ -->
+    <div class="gantt-shell">
 
-        <!-- ── Fixed left column header ─────────────────── -->
-        <div class="col-header-fixed">
-            <div class="col-header-label">Task Name</div>
-        </div>
-
-        <!-- ── Scrollable timeline header ──────────────── -->
-        <div class="timeline-header-scroll" id="header-scroll">
-            <div id="timeline-months" class="timeline-row months-row"></div>
-            <div id="timeline-weeks"  class="timeline-row weeks-row"></div>
-        </div>
-
-        <!-- ── Body: sidebar + bars ─────────────────────── -->
-        <div class="gantt-body" id="scroll-container">
-
-            <!-- Sticky left sidebar -->
-            <div class="task-sidebar" id="task-list"></div>
-
-            <!-- Scrollable bars area -->
-            <div class="bars-area" id="bars-area">
-                <div class="grid-lines" id="grid-lines"></div>
-                <div class="task-bars"  id="task-bars"></div>
+        <!-- ─────────── LEFT COLUMN (sidebar) ─────────── -->
+        <div class="left-col">
+            <div class="left-header">
+                <span>Task Name</span>
             </div>
-
+            <!-- rows injected here by JS; v-scroll is driven by right-body -->
+            <div class="left-body" id="task-list"></div>
         </div>
-    </div>
+
+        <!-- ─────────── RIGHT COLUMN (timeline) ────────── -->
+        <div class="right-col">
+            <!-- Month / week header — h-scroll is mirrored from right-body -->
+            <div class="right-header" id="header-scroll">
+                <div id="timeline-months" class="months-row"></div>
+                <div id="timeline-weeks"  class="weeks-row"></div>
+            </div>
+            <!-- THE single scrollable element (both axes) -->
+            <div class="right-body" id="scroll-container">
+                <div class="bars-inner" id="bars-inner">
+                    <div class="grid-lines" id="grid-lines"></div>
+                    <div class="task-bars"  id="task-bars"></div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /.gantt-shell -->
 
     <script src="data.js"></script>
     <script src="script.js"></script>

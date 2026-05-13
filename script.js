@@ -1,73 +1,72 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const DAY_PX   = 6;   // pixels per day
-    const ROW_H    = 36;  // must match CSS .task-row height
-    const MS_DAY   = 864e5;
+    const DAY_PX = 6;
+    const ROW_H  = 36;
+    const MS_DAY = 864e5;
 
-    // ── 1. Parse dates ────────────────────────────────────────
+    // ── 1. Parse dates ─────────────────────────────────────
     const tasks = ganttTasks.map(t => ({
         ...t,
         s: new Date(t.start),
         e: new Date(t.end),
     }));
 
-    // ── 2. Project span ───────────────────────────────────────
+    // ── 2. Project span ────────────────────────────────────
     const minDate = new Date(Math.min(...tasks.map(t => t.s)));
     let   maxDate = new Date(Math.max(...tasks.map(t => t.e)));
-    // +6 weeks right padding
-    maxDate = new Date(maxDate.getTime() + 42 * MS_DAY);
+    maxDate = new Date(maxDate.getTime() + 42 * MS_DAY); // +6 weeks padding
     const totalDays = Math.ceil((maxDate - minDate) / MS_DAY);
     const totalW    = totalDays * DAY_PX;
+    const totalH    = tasks.length * ROW_H;
 
-    // ── 3. DOM refs ───────────────────────────────────────────
-    const headerScroll = document.getElementById('header-scroll');
-    const monthsRow    = document.getElementById('timeline-months');
-    const weeksRow     = document.getElementById('timeline-weeks');
-    const gridLines    = document.getElementById('grid-lines');
-    const taskList     = document.getElementById('task-list');
-    const taskBars     = document.getElementById('task-bars');
-    const barsArea     = document.getElementById('bars-area');
-    const scrollCont   = document.getElementById('scroll-container');
+    // ── 3. DOM refs ────────────────────────────────────────
+    const taskList    = document.getElementById('task-list');
+    const headerScroll= document.getElementById('header-scroll');
+    const monthsRow   = document.getElementById('timeline-months');
+    const weeksRow    = document.getElementById('timeline-weeks');
+    const gridLines   = document.getElementById('grid-lines');
+    const taskBars    = document.getElementById('task-bars');
+    const barsInner   = document.getElementById('bars-inner');
+    const rightBody   = document.getElementById('scroll-container');
+    const leftBody    = taskList; // .left-body is #task-list
 
-    // Set widths
+    // Set inner dimensions so scrollbars size correctly
+    barsInner.style.width  = totalW + 'px';
+    barsInner.style.height = totalH + 'px';
     [monthsRow, weeksRow, gridLines, taskBars].forEach(el => {
         el.style.width = totalW + 'px';
     });
-    barsArea.style.width = totalW + 'px';
+    gridLines.style.height = totalH + 'px';
+    taskBars.style.height  = totalH + 'px';
 
-    // ── 4. Build month / week header ──────────────────────────
-    let cur       = new Date(minDate);
-    let mStart    = 0;   // day index of current month start
-    let wDays     = 0;
-    let wNum      = 1;
+    // ── 4. Build month / week header ───────────────────────
+    let cur    = new Date(minDate);
+    let mStart = 0;
+    let wDays  = 0, wNum = 1;
 
     for (let i = 0; i <= totalDays; i++) {
         const d = new Date(minDate.getTime() + i * MS_DAY);
 
-        // Month boundary (or last day)
         if (i > 0 && (d.getMonth() !== cur.getMonth() || i === totalDays)) {
-            const mw = (i - mStart) * DAY_PX;
             const mEl = document.createElement('div');
             mEl.className   = 'timeline-month';
-            mEl.style.width = mw + 'px';
+            mEl.style.width = ((i - mStart) * DAY_PX) + 'px';
             mEl.textContent = cur.toLocaleString('default', { month: 'short' }) +
                               " '" + String(cur.getFullYear()).slice(-2);
             monthsRow.appendChild(mEl);
             mStart = i;
         }
 
-        // Week boundary every 7 days
         if (wDays === 7 || i === totalDays) {
-            const ww = wDays * DAY_PX;
-
             const wEl = document.createElement('div');
             wEl.className   = 'timeline-week';
-            wEl.style.width = ww + 'px';
+            wEl.style.width = (wDays * DAY_PX) + 'px';
             wEl.textContent = 'W' + wNum;
             weeksRow.appendChild(wEl);
 
             const gl = document.createElement('div');
             gl.className   = 'grid-line';
-            gl.style.width = ww + 'px';
+            gl.style.width = (wDays * DAY_PX) + 'px';
+            gl.style.height= totalH + 'px';
             gridLines.appendChild(gl);
 
             wDays = 0;
@@ -78,37 +77,35 @@ document.addEventListener('DOMContentLoaded', () => {
         wDays++;
     }
 
-    // ── 5. Render task rows + bars ────────────────────────────
+    // ── 5. Render rows + bars ──────────────────────────────
     tasks.forEach(task => {
         const dur    = (task.e - task.s) / MS_DAY;
         const left   = ((task.s - minDate) / MS_DAY) * DAY_PX;
         const width  = Math.max(dur * DAY_PX, 4);
-        const isL1   = task.level === 1;
         const indent = task.isParent
             ? (task.level === 1 ? 4 : (task.level - 1) * 14)
             : (task.level - 1) * 14 + 14;
 
-        // ── Left sidebar row ──────────────────────────────────
+        // ── Sidebar row ──────────────────────────────────
         const row = document.createElement('div');
         row.className = 'task-row' + (task.isParent ? ' is-parent' : '');
         row.setAttribute('data-level', task.level);
         row.innerHTML = `
             <div class="task-id">${task.id}</div>
             <div class="task-name" style="padding-left:${indent}px" title="${task.name}">${task.name}</div>
-            <div class="task-dur">${Math.round(dur)}d</div>
-        `;
+            <div class="task-dur">${Math.round(dur)}d</div>`;
         taskList.appendChild(row);
 
-        // ── Bar row ───────────────────────────────────────────
+        // ── Bar row ──────────────────────────────────────
         const barRow = document.createElement('div');
         barRow.className = 'bar-row' + (task.isParent ? ' is-parent' : '');
         barRow.setAttribute('data-level', task.level);
 
         const bar = document.createElement('div');
         if (task.isParent) {
-            bar.className   = 'parent-bar';
+            bar.className = 'parent-bar';
         } else {
-            bar.className   = 'task-bar';
+            bar.className = 'task-bar';
             bar.style.backgroundColor = task.color;
             if (width > 36) bar.textContent = Math.round(dur) + 'd';
         }
@@ -120,13 +117,12 @@ document.addEventListener('DOMContentLoaded', () => {
         taskBars.appendChild(barRow);
     });
 
-    // Set bars-area height to match the task list
-    const totalH = tasks.length * ROW_H;
-    taskBars.style.height = totalH + 'px';
-    gridLines.style.height = totalH + 'px';
-
-    // ── 6. Sync header on horizontal scroll ───────────────────
-    scrollCont.addEventListener('scroll', () => {
-        headerScroll.scrollLeft = scrollCont.scrollLeft;
+    // ── 6. Scroll sync ─────────────────────────────────────
+    // rightBody is the single scroll source of truth
+    rightBody.addEventListener('scroll', () => {
+        // Mirror horizontal scroll → timeline header
+        headerScroll.scrollLeft = rightBody.scrollLeft;
+        // Mirror vertical scroll → left sidebar
+        taskList.scrollTop = rightBody.scrollTop;
     });
 });
